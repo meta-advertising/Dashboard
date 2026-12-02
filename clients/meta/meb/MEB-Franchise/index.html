@@ -32,8 +32,6 @@
             --warning-bg: rgba(239,108,0,0.08);
             --meta-blue: #1877f2;
             --meta-blue-soft: rgba(24,119,242,0.08);
-            --google-blue: #4285f4;
-            --google-soft: rgba(66,133,244,0.08);
             --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
             --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
             --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
@@ -121,7 +119,7 @@
         .platform-tab:hover{color:var(--text-secondary);background:var(--bg-hover)}
         .platform-tab.active{color:var(--text-primary);background:var(--bg-secondary);box-shadow:var(--shadow-sm)}
         .tab-dot{width:7px;height:7px;border-radius:50%}
-        .tab-dot.meta{background:var(--meta-blue)}.tab-dot.google{background:var(--google-blue)}.tab-dot.all{background:var(--meb-orange)}
+        .tab-dot.meta{background:var(--meta-blue)}.tab-dot.all{background:var(--meb-orange)}
 
         /* ══ KPI ══ */
         .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
@@ -135,7 +133,6 @@
         .kpi-icon svg{width:16px;height:16px}
         .kpi-icon.orange{background:var(--meb-orange-soft);color:var(--meb-orange)}
         .kpi-icon.meta-i{background:var(--meta-blue-soft);color:var(--meta-blue)}
-        .kpi-icon.google-i{background:var(--google-soft);color:var(--google-blue)}
         .kpi-value{font-size:26px;font-weight:800;color:var(--text-primary);line-height:1;margin-bottom:6px;letter-spacing:-.8px}
         .kpi-footer{display:flex;align-items:center;gap:6px}
         .kpi-sub{font-size:11px;color:var(--text-tertiary)}
@@ -170,7 +167,6 @@
         .camp-name{display:flex;align-items:center;gap:9px}
         .camp-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .camp-icon.meta-bg{background:var(--meta-blue-soft);color:var(--meta-blue)}
-        .camp-icon.google-bg{background:var(--google-soft);color:var(--google-blue)}
         .camp-icon svg{width:13px;height:13px}
         .camp-info .n{font-weight:600;color:var(--text-primary);font-size:12.5px}
         .camp-info .t{font-size:10px;color:var(--text-tertiary)}
@@ -187,7 +183,6 @@
         .conn-left{display:flex;align-items:center;gap:12px}
         .conn-logo{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center}
         .conn-logo.meta{background:var(--meta-blue-soft);color:var(--meta-blue)}
-        .conn-logo.google{background:var(--google-soft);color:var(--google-blue)}
         .conn-det h4{font-size:13px;font-weight:600;margin-bottom:1px}
         .conn-det p{font-size:11px;color:var(--text-tertiary)}
         .conn-status{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
@@ -284,7 +279,7 @@
     </style>
 </head>
 <body>
-<div class="loading-overlay" id="loader"><div class="spinner"></div><div class="loading-text">Chargement des donn&eacute;es MEB National...</div></div>
+<div class="loading-overlay" id="loader"><div class="spinner"></div><div class="loading-text">Chargement des donn&eacute;es MEB Franchise...</div></div>
 
 <div class="dashboard-layout">
 <!-- ══ SIDEBAR ══ -->
@@ -311,10 +306,6 @@
             <a class="nav-item" data-page="meta">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 Meta Ads
-            </a>
-            <a class="nav-item" data-page="google">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                Google Ads
             </a>
         </div>
         <div class="nav-section">
@@ -363,6 +354,7 @@
         </div>
         <div class="topbar-right">
             <div class="live-indicator"><span class="live-dot"></span>Live</div>
+            <div id="campSelectorWrap"></div>
             <div class="date-selector-wrap">
                 <button class="date-selector" id="dateToggle">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -405,50 +397,39 @@
              PAGE: VUE D'ENSEMBLE
              ═══════════════════════════════════════ -->
         <div class="page-view active" id="page-overview">
-            <div class="page-header"><div class="header-row"><div><h2>Vue d'ensemble</h2><p>MEB National &bull; Donn&eacute;es en temps r&eacute;el depuis Supermetrics</p></div><div class="header-actions"><button class="btn btn-outline" onclick="location.reload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Actualiser</button></div></div></div>
-            <div class="platform-tabs"><button class="platform-tab active" onclick="switchPlatform('all',this)"><span class="tab-dot all"></span>Toutes</button><button class="platform-tab" onclick="switchPlatform('meta',this)"><span class="tab-dot meta"></span>Meta Ads</button><button class="platform-tab" onclick="switchPlatform('google',this)"><span class="tab-dot google"></span>Google Ads</button></div>
+            <div class="page-header"><div class="header-row"><div><h2>Vue d'ensemble</h2><p>MEB Franchise &bull; Donn&eacute;es en temps r&eacute;el depuis The Sheep</p></div><div class="header-actions"><button class="btn btn-outline" onclick="location.reload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Actualiser</button></div></div></div>
             <div class="kpi-grid" id="kpiGrid"></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">&Eacute;volution des d&eacute;penses</div><div class="card-subtitle">D&eacute;penses mensuelles Meta vs Google</div></div><div class="chart-legend"><div class="legend-item"><span class="legend-dot" style="background:var(--meta-blue)"></span>Meta</div><div class="legend-item"><span class="legend-dot" style="background:var(--google-blue)"></span>Google</div></div></div><div class="chart-container"><canvas id="spendChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Actions mensuelles</div><div class="card-subtitle">Conversions &amp; Leads</div></div><div class="chart-legend"><div class="legend-item"><span class="legend-dot" style="background:var(--meta-blue)"></span>Meta</div><div class="legend-item"><span class="legend-dot" style="background:var(--google-blue)"></span>Google</div></div></div><div class="chart-container"><canvas id="convChart"></canvas></div></div></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">Budget Meta</div><div class="card-subtitle">R&eacute;partition par audience</div></div></div><div class="chart-container"><canvas id="budgetMetaChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Budget Google</div><div class="card-subtitle">R&eacute;partition par groupe</div></div></div><div class="chart-container"><canvas id="budgetGoogleChart"></canvas></div></div></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">CTR par service &mdash; Meta</div><div class="card-subtitle">Taux de clics par audience</div></div></div><div class="chart-container"><canvas id="ctrMetaChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">CTR par service &mdash; Google</div><div class="card-subtitle">Taux de clics par groupe</div></div></div><div class="chart-container"><canvas id="ctrGoogleChart"></canvas></div></div></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">Actions par service &mdash; Meta</div><div class="card-subtitle">Leads</div></div></div><div class="chart-container"><canvas id="actMetaChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Actions par service &mdash; Google</div><div class="card-subtitle">Conversions</div></div></div><div class="chart-container"><canvas id="actGoogleChart"></canvas></div></div></div>
+            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">&Eacute;volution des d&eacute;penses</div><div class="card-subtitle">D&eacute;penses mensuelles Meta Ads</div></div></div><div class="chart-container"><canvas id="spendChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Candidatures mensuelles</div><div class="card-subtitle">Candidatures Meta Ads</div></div></div><div class="chart-container"><canvas id="convChart"></canvas></div></div></div>
+            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">Budget par audience</div><div class="card-subtitle">R&eacute;partition Meta Ads</div></div></div><div class="chart-container"><canvas id="budgetMetaChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">CTR par audience</div><div class="card-subtitle">Taux de clics Meta Ads</div></div></div><div class="chart-container"><canvas id="ctrMetaChart"></canvas></div></div></div>
+            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">Candidatures par audience</div><div class="card-subtitle">Candidatures Meta Ads</div></div></div><div class="chart-container"><canvas id="actMetaChart"></canvas></div></div><div class="card" id="creativeCard" style="display:none"><div class="card-header"><div><div class="card-title">Performance par annonce</div><div class="card-subtitle">D&eacute;tail cr&eacute;atives Meta Ads</div></div></div><div style="overflow-x:auto"><table><thead><tr><th>Annonce</th><th>D&eacute;pense</th><th>Impr.</th><th>CTR</th><th>Candidatures</th><th>Co&ucirc;t/Cand.</th></tr></thead><tbody id="creativeTableBody"></tbody></table></div></div></div>
         </div>
 
         <!-- ═══════════════════════════════════════
              PAGE: PERFORMANCES
              ═══════════════════════════════════════ -->
         <div class="page-view" id="page-performances">
-            <div class="page-header"><h2>Performances</h2><p>D&eacute;tail complet par ensemble de publicit&eacute;s / groupe d'annonces</p></div>
-            <div class="table-card"><div class="table-top"><h3>Toutes les campagnes</h3><div class="table-filters"><button class="filter-chip active" onclick="filterTable('all',this)">Tous</button><button class="filter-chip" onclick="filterTable('meta',this)">Meta</button><button class="filter-chip" onclick="filterTable('google',this)">Google</button></div></div><div style="overflow-x:auto"><table><thead><tr><th>Ensemble / Groupe</th><th>Plateforme</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>Co&ucirc;t</th><th>Actions</th><th>Co&ucirc;t/Action</th><th>Perf.</th></tr></thead><tbody id="tableBody"><tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-tertiary)">Chargement...</td></tr></tbody></table></div></div>
+            <div class="page-header"><h2>Performances</h2><p>D&eacute;tail par ensemble de publicit&eacute;s Meta Ads</p></div>
+            <div class="table-card"><div class="table-top"><h3>Performances par audience</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Audience</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>Co&ucirc;t</th><th>Candidatures</th><th>Co&ucirc;t/Cand.</th><th>Perf.</th></tr></thead><tbody id="tableBody"><tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-tertiary)">Chargement...</td></tr></tbody></table></div></div>
         </div>
 
         <!-- ═══════════════════════════════════════
              PAGE: META ADS
              ═══════════════════════════════════════ -->
         <div class="page-view" id="page-meta">
-            <div class="page-header"><h2>Meta Ads</h2><p>Campagnes MEB National &mdash; Facebook &amp; Instagram</p></div>
+            <div class="page-header"><h2>Meta Ads</h2><p>Campagnes MEB Franchise &mdash; Facebook &amp; Instagram</p></div>
             <div class="kpi-grid" id="metaKpiGrid"></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">D&eacute;penses Meta par mois</div></div></div><div class="chart-container"><canvas id="metaSpendChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Leads par mois</div></div></div><div class="chart-container"><canvas id="metaConvChart"></canvas></div></div></div>
-            <div class="table-card"><div class="table-top"><h3>D&eacute;tail Meta Ads</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Audience</th><th>Impressions</th><th>Clics</th><th>Clics liens</th><th>CTR</th><th>Co&ucirc;t</th><th>Leads</th><th>Co&ucirc;t/Lead</th></tr></thead><tbody id="metaTableBody"></tbody></table></div></div>
+            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">D&eacute;penses Meta par mois</div></div></div><div class="chart-container"><canvas id="metaSpendChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Candidatures par mois</div></div></div><div class="chart-container"><canvas id="metaConvChart"></canvas></div></div></div>
+            <div class="table-card"><div class="table-top"><h3>D&eacute;tail Meta Ads</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Audience</th><th>Impressions</th><th>Clics</th><th>Clics liens</th><th>CTR</th><th>Co&ucirc;t</th><th>Candidatures</th><th>Co&ucirc;t/Cand.</th></tr></thead><tbody id="metaTableBody"></tbody></table></div></div>
         </div>
 
-        <!-- ═══════════════════════════════════════
-             PAGE: GOOGLE ADS
-             ═══════════════════════════════════════ -->
-        <div class="page-view" id="page-google">
-            <div class="page-header"><h2>Google Ads</h2><p>Campagne MEB National &mdash; Search &amp; Display</p></div>
-            <div class="kpi-grid" id="googleKpiGrid"></div>
-            <div class="grid-1-1"><div class="card"><div class="card-header"><div><div class="card-title">D&eacute;penses Google par mois</div></div></div><div class="chart-container"><canvas id="googleSpendChart"></canvas></div></div><div class="card"><div class="card-header"><div><div class="card-title">Conversions Google par mois</div></div></div><div class="chart-container"><canvas id="googleConvChart"></canvas></div></div></div>
-            <div class="table-card"><div class="table-top"><h3>D&eacute;tail Google Ads</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Groupe</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>Co&ucirc;t</th><th>Conversions</th><th>Co&ucirc;t/Conv.</th></tr></thead><tbody id="googleTableBody"></tbody></table></div></div>
-        </div>
 
         <!-- ═══════════════════════════════════════
              PAGE: RAPPORTS
              ═══════════════════════════════════════ -->
         <div class="page-view" id="page-reports">
-            <div class="page-header"><h2>Rapports</h2><p>R&eacute;sum&eacute; comparatif Meta vs Google</p></div>
+            <div class="page-header"><h2>Rapports</h2><p>Synth&egrave;se Meta Ads</p></div>
             <div class="grid-1-1" id="platformSummary"></div>
-            <div class="card" style="margin-bottom:20px"><div class="card-header"><div><div class="card-title">Co&ucirc;t par conversion &mdash; &Eacute;volution</div><div class="card-subtitle">Comparaison mensuelle Meta vs Google</div></div></div><div class="chart-container"><canvas id="cplTrendChart"></canvas></div></div>
+            <div class="card" style="margin-bottom:20px"><div class="card-header"><div><div class="card-title">Co&ucirc;t par candidature &mdash; &Eacute;volution</div><div class="card-subtitle">&Eacute;volution mensuelle Meta Ads</div></div></div><div class="chart-container"><canvas id="cplTrendChart"></canvas></div></div>
         </div>
 
         <!-- ═══════════════════════════════════════
@@ -458,16 +439,15 @@
             <div class="page-header"><h2>Connexions API</h2><p>Sources de donn&eacute;es actives et configuration</p></div>
             <div class="card conn-card">
                 <div class="conn-item"><div class="conn-left"><div class="conn-logo meta"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z"/></svg></div><div class="conn-det"><h4>Meta Ads (Facebook &amp; Instagram)</h4><p id="metaConnInfo">V&eacute;rification...</p></div></div><div class="conn-status warn" id="metaConnSt"><span class="pulse"></span><span id="metaConnLbl">...</span></div></div>
-                <div class="conn-item"><div class="conn-left"><div class="conn-logo google"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg></div><div class="conn-det"><h4>Google Ads (Search &amp; Display)</h4><p id="googleConnInfo">V&eacute;rification...</p></div></div><div class="conn-status warn" id="googleConnSt"><span class="pulse"></span><span id="googleConnLbl">...</span></div></div>
             </div>
             <div class="card" style="margin-top:14px;padding:20px">
                 <div class="card-title" style="margin-bottom:12px">Informations techniques</div>
                 <div style="font-size:12px;color:var(--text-secondary);line-height:1.8">
-                    <strong>Source :</strong> Google Sheets via Supermetrics<br>
+                    <strong>Source :</strong> Google Sheets via The Sheep<br>
                     <strong>PUB_KEY :</strong> <code style="background:var(--bg-hover);padding:2px 6px;border-radius:4px;font-size:11px">2PACX-1vTgtIHThvJaikT-EErGEFf0RbNFl_-QVBnCHIIGDBrVRcg-giq8-JbKXUH8-VXgPWUKhGPcXWcqfGlR</code><br>
-                    <strong>Meta Ads GID :</strong> 1268271660<br>
-                    <strong>Google Ads GID :</strong> 315040518<br>
-                    <strong>Refresh :</strong> Automatique via Supermetrics (quotidien)
+                    <strong>Meta Ads GID :</strong> 1803648907<br>
+                    <strong>Cr&eacute;atives GID :</strong> 349372918<br>
+                    <strong>Refresh :</strong> Automatique via The Sheep (quotidien)
                 </div>
             </div>
         </div>
@@ -476,7 +456,7 @@
              PAGE: PARAMETRES
              ═══════════════════════════════════════ -->
         <div class="page-view" id="page-settings">
-            <div class="page-header"><h2>Param&egrave;tres</h2><p>Configuration du dashboard MEB National</p></div>
+            <div class="page-header"><h2>Param&egrave;tres</h2><p>Configuration du dashboard MEB Franchise</p></div>
             <div class="card" style="padding:24px">
                 <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
                     <img src="https://www.mon-extension-bois.com/wp-content/uploads/2025/03/extension-bois-logo.png" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--border-light);object-fit:contain">
@@ -484,7 +464,7 @@
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
                     <div style="padding:16px;border:1px solid var(--border-light);border-radius:var(--radius-md)"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;font-weight:600;margin-bottom:4px">Client</div><div style="font-size:14px;font-weight:600">Mon Extension Bois</div></div>
-                    <div style="padding:16px;border:1px solid var(--border-light);border-radius:var(--radius-md)"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;font-weight:600;margin-bottom:4px">Zone</div><div style="font-size:14px;font-weight:600">National</div></div>
+                    <div style="padding:16px;border:1px solid var(--border-light);border-radius:var(--radius-md)"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;font-weight:600;margin-bottom:4px">P&eacute;rim&egrave;tre</div><div style="font-size:14px;font-weight:600">Franchise</div></div>
                     <div style="padding:16px;border:1px solid var(--border-light);border-radius:var(--radius-md)"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;font-weight:600;margin-bottom:4px">Site web</div><div style="font-size:14px;font-weight:600"><a href="https://www.mon-extension-bois.com/" target="_blank" style="color:var(--meb-orange);text-decoration:none">www.mon-extension-bois.com</a></div></div>
                     <div style="padding:16px;border:1px solid var(--border-light);border-radius:var(--radius-md)"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;font-weight:600;margin-bottom:4px">Dashboard</div><div style="font-size:14px;font-weight:600">v1.0 &mdash; Live</div></div>
                 </div>
@@ -528,8 +508,8 @@
           <label class="pdf-opt checked"><input type="checkbox" name="pdfKpi" value="impressions" checked> Impressions</label>
           <label class="pdf-opt checked"><input type="checkbox" name="pdfKpi" value="clics" checked> Clics totaux</label>
           <label class="pdf-opt checked"><input type="checkbox" name="pdfKpi" value="ctr" checked> CTR moyen</label>
-          <label class="pdf-opt checked"><input type="checkbox" name="pdfKpi" value="actions" checked> Actions (Leads + Conv.)</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="cpa"> Co&ucirc;t / Action</label>
+          <label class="pdf-opt checked"><input type="checkbox" name="pdfKpi" value="actions" checked> Candidatures</label>
+          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="cpa"> Co&ucirc;t / Candidature</label>
           <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="cpc"> CPC moyen</label>
         </div>
       </div>
@@ -537,18 +517,9 @@
         <div class="pdf-section-title">Meta Ads</div>
         <div class="pdf-options">
           <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_depenses"> D&eacute;penses Meta</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_leads"> Leads</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_cpl"> Co&ucirc;t / Lead</label>
+          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_leads"> Candidatures</label>
+          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_cpl"> Co&ucirc;t / Candidature</label>
           <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="meta_ctr"> CTR Meta</label>
-        </div>
-      </div>
-      <div class="pdf-section">
-        <div class="pdf-section-title">Google Ads</div>
-        <div class="pdf-options">
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="google_depenses"> D&eacute;penses Google</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="google_conv"> Conversions</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="google_cpconv"> Co&ucirc;t / Conv.</label>
-          <label class="pdf-opt"><input type="checkbox" name="pdfKpi" value="google_ctr"> CTR Google</label>
         </div>
       </div>
       <div class="pdf-section">
@@ -575,17 +546,18 @@
 
 <script>
 /* ══════════════════════════════════════════════════════════════
-   MEB NATIONAL — DASHBOARD ENGINE v1 (Meta Ads + Google Ads)
+   MEB FRANCHISE — DASHBOARD ENGINE v2 (Meta Ads only, via The Sheep)
    ══════════════════════════════════════════════════════════════ */
 const PUB_KEY='2PACX-1vTgtIHThvJaikT-EErGEFf0RbNFl_-QVBnCHIIGDBrVRcg-giq8-JbKXUH8-VXgPWUKhGPcXWcqfGlR';
 const META_URL=`https://docs.google.com/spreadsheets/d/e/${PUB_KEY}/pub?output=csv&single=true&gid=1803648907`;
-const GOOGLE_URL=null;
+const CREATIVE_URL=`https://docs.google.com/spreadsheets/d/e/${PUB_KEY}/pub?output=csv&single=true&gid=349372918`;
 
 Chart.defaults.font.family="'Plus Jakarta Sans','Inter',sans-serif";
 Chart.defaults.color='#8a8a8a';
 
-let allMD=[],allGD=[],MD=[],GD=[],charts={},curPlatform='all',curTableFilter='all';
+let allMD=[],allCreatives=[],MD=[],charts={};
 let dateStart=null,dateEnd=null,dataMinDate=null,dataMaxDate=null;
+let allCampaigns=[],selectedCamp=null;
 
 // ── CSV ──
 function parseCSV(t){const ls=t.split('\n');if(ls.length<2)return[];const h=csvLine(ls[0]),d=[];for(let i=1;i<ls.length;i++){const l=ls[i].trim();if(!l)continue;const v=csvLine(l),r={};h.forEach((k,j)=>{r[k.trim().replace(/^"|"$/g,'')]=(v[j]||'').replace(/^"|"$/g,'')});d.push(r)}return d}
@@ -654,10 +626,17 @@ function pP(v){if(!v||v==='-')return 0;return parseFloat(String(v).replace(/[%\s
 
 function fC(r,ns){for(const n of ns)if(r[n]!==undefined&&r[n]!=='')return r[n];const ks=Object.keys(r);for(const n of ns){const lo=n.toLowerCase();for(const k of ks)if(k.toLowerCase().includes(lo)||lo.includes(k.toLowerCase()))if(r[k]!==undefined&&r[k]!=='')return r[k]}return''}
 
-function cleanAd(name){if(!name)return'Autre';const p=name.lastIndexOf('_');return p>=0&&p<name.length-1?name.substring(p+1):name}
+function cleanAd(name){
+    if(!name)return'Autre';
+    var MONTHS=/^(Janvier|Fevrier|F[ée]vrier|Mars|Avril|Mai|Juin|Juillet|Ao[uû]t|Septembre|Octobre|Novembre|D[ée]cembre)$/i;
+    var parts=name.split('_');
+    if(parts.length<2)return name;
+    var last=parts[parts.length-1];
+    if(MONTHS.test(last)&&parts.length>=3)return parts[parts.length-2];
+    return last;
+}
 
 function mapM(r){return{p:'meta',camp:fC(r,['Nom de la campagne','Campaign name']),ad:cleanAd(fC(r,["Nom de l'ensemble de publicités","Nom de l'ensemble de publicites",'Ad set name'])),dt:fC(r,['Date']),imp:pN(fC(r,['Impressions'])),cl:pN(fC(r,['Clics (tous)','Clicks (all)','Clics'])),cost:pN(fC(r,['Coût (EUR)','Cout (EUR)','Cost (EUR)','Cost'])),linkCl:pN(fC(r,['Clics sur les liens','Link clicks'])),ctr:pP(fC(r,['CTR (tous)','CTR'])),conv:0,leads:pN(fC(r,['Prospects sur Facebook','Leads','Prospects'])),cpc:pN(fC(r,['CPC (tous)','CPC']))}}
-function mapG(r){return{p:'google',camp:fC(r,['Nom de la campagne','Campaign name','Campaign']),ad:fC(r,["Nom du groupe d'annonces","Nom du groupe d\'annonces",'Ad group','Ad Group']),dt:fC(r,['Date','Day']),imp:pN(fC(r,['Impressions','Impr.'])),cl:pN(fC(r,['Clics','Clicks'])),cost:pN(fC(r,['Coût (EUR)','Cout (EUR)','Cost','Cost (EUR)'])),linkCl:0,ctr:pP(fC(r,['CTR'])),conv:pN(fC(r,['Conversions','Conv.'])),leads:0,cpc:pN(fC(r,['CPC','Avg. CPC']))}}
 
 async function fetchCSV(u){const sep=u.includes('?')?'&':'?';const r=await fetch(u+sep+'_t='+Date.now());if(!r.ok)throw new Error(r.status);return normalizeRows(parseCSV(await r.text()))}
 
@@ -694,7 +673,49 @@ function fE(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'
 function fE2(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}
 function fN(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n))}
 function fPct(n){return n.toFixed(2).replace('.',',')+' %'}
-function getData(p){return p==='meta'?MD:p==='google'?GD:[...MD,...GD]}
+function getData(){return MD}
+
+function campLabel(name){
+    if(!name)return'Campagne inconnue';
+    if(name.includes('Multizones_Decembre')||name.includes('Multizones_Décembre'))return'Recrutement Décembre 2026';
+    if(name.includes('_Paris')||name.includes('_2026'))return'Campagne Paris (janv.–mars 2026)';
+    return name;
+}
+
+function buildCampSelector(){
+    var camps={};
+    allMD.forEach(function(r){if(r.camp)camps[r.camp]=1});
+    allCampaigns=Object.keys(camps).sort();
+    if(!allCampaigns.length)return;
+    var maxDate={};
+    allMD.forEach(function(r){var d=normDate(r.dt);if(d&&r.camp){if(!maxDate[r.camp]||d>maxDate[r.camp])maxDate[r.camp]=d}});
+    allCampaigns.sort(function(a,b){return(maxDate[b]||'').localeCompare(maxDate[a]||'')});
+    var urlCamp=new URLSearchParams(window.location.search).get('camp');
+    if(urlCamp&&allCampaigns.includes(urlCamp))selectedCamp=urlCamp;
+    else if(allCampaigns.length===1)selectedCamp=allCampaigns[0];
+    else selectedCamp=allCampaigns[0];
+    var wrap=document.getElementById('campSelectorWrap');
+    if(!wrap)return;
+    var html='<select class="date-selector" id="campSelect" style="max-width:280px;font-size:12px">';
+    html+='<option value="all"'+(selectedCamp===null?' selected':'')+'>Toutes les campagnes</option>';
+    allCampaigns.forEach(function(c){html+='<option value="'+c+'"'+(selectedCamp===c?' selected':'')+'>'+campLabel(c)+'</option>'});
+    html+='</select>';
+    wrap.innerHTML=html;
+    document.getElementById('campSelect').addEventListener('change',function(){
+        var v=this.value;
+        selectedCamp=v==='all'?null:v;
+        var url=new URL(window.location);
+        if(selectedCamp)url.searchParams.set('camp',selectedCamp);else url.searchParams.delete('camp');
+        window.history.replaceState({},'',url);
+        recomputeDateBounds();
+        renderAll();
+    });
+}
+
+function filterByCamp(data){
+    if(!selectedCamp)return data;
+    return data.filter(function(r){return r.camp===selectedCamp});
+}
 
 function formatDateFR(iso){
     if(!iso)return '';
@@ -704,24 +725,23 @@ function formatDateFR(iso){
 
 // ── SVG icons ──
 const ICO_META='<svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z"/></svg>';
-const ICO_GOOG='<svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>';
+
 
 // ══ RENDER ALL ══
 function renderAll(){
-    MD=filterByDate(allMD);
-    GD=filterByDate(allGD);
+    MD=filterByDate(filterByCamp(allMD));
     updateDateDisplay();
-    renderKPIs(curPlatform);
+    renderKPIs();
     renderOverviewCharts();
-    renderTable(curTableFilter);
+    renderTable();
     renderMetaPage();
-    renderGooglePage();
     renderReports();
-    document.getElementById('perfBadge').textContent=Object.keys({...grpAd(MD),...grpAd(GD)}).length;
+    renderCreatives();
+    document.getElementById('perfBadge').textContent=Object.keys(grpAd(MD)).length;
 }
 
 function updateDateDisplay(){
-    const ds=[...MD,...GD].map(r=>normDate(r.dt)).filter(Boolean).sort();
+    const ds=MD.map(r=>normDate(r.dt)).filter(Boolean).sort();
     const el=document.getElementById('dateRange');
     if(ds.length){
         el.textContent=formatDateFR(ds[0])+' — '+formatDateFR(ds[ds.length-1]);
@@ -730,19 +750,34 @@ function updateDateDisplay(){
     }
 }
 
+function recomputeDateBounds(){
+    var src=filterByCamp(allMD);
+    var allDates=src.map(r=>normDate(r.dt)).filter(Boolean).sort();
+    if(allDates.length){
+        dataMinDate=allDates[0];dataMaxDate=allDates[allDates.length-1];
+        document.getElementById('dpStart').min=dataMinDate;document.getElementById('dpStart').max=dataMaxDate;
+        document.getElementById('dpEnd').min=dataMinDate;document.getElementById('dpEnd').max=dataMaxDate;
+    }
+    dateStart=null;dateEnd=null;
+    document.getElementById('dpStart').value='';document.getElementById('dpEnd').value='';
+    document.querySelectorAll('.dp-preset').forEach(b=>b.classList.remove('active'));
+    var allBtn=document.querySelector('.dp-preset[data-range="all"]');
+    if(allBtn)allBtn.classList.add('active');
+}
+
 // ══ INIT ══
 async function init(){
-    let mOk=false,gOk=false;
+    let mOk=false;
     try{const raw=await fetchCSV(META_URL);allMD=raw.map(mapM).filter(r=>r.dt);mOk=allMD.length>0}catch(e){console.error('Meta:',e)}
-    try{const raw=await fetchCSV(GOOGLE_URL);allGD=raw.map(mapG).filter(r=>r.dt);gOk=allGD.length>0}catch(e){console.error('Google:',e)}
+    try{const raw=await fetchCSV(CREATIVE_URL);allCreatives=raw.map(mapCreative).filter(r=>r.dt)}catch(e){console.error('Creatives:',e)}
 
     // Status — error only
     const st=document.getElementById('dataStatus');
-    if(mOk||gOk){st.innerHTML=''}
+    if(mOk){st.innerHTML=''}
     else{st.innerHTML='<div class="data-status error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Impossible de charger. V\u00e9rifiez que le Sheet est publi\u00e9 sur le Web.</div>'}
 
     // Compute global date bounds
-    const allDates=[...allMD,...allGD].map(r=>normDate(r.dt)).filter(Boolean).sort();
+    const allDates=allMD.map(r=>normDate(r.dt)).filter(Boolean).sort();
     if(allDates.length){
         dataMinDate=allDates[0];
         dataMaxDate=allDates[allDates.length-1];
@@ -754,20 +789,37 @@ async function init(){
 
     // Conn status
     setConn('meta',mOk,allMD.length);
-    setConn('google',gOk,allGD.length);
-
-    // Initial render (all data)
+    buildCampSelector();
+    recomputeDateBounds();
     renderAll();
     showMissingWarning();
     initDatePicker();
-
     document.getElementById('loader').classList.add('hidden');
 }
 
+function mapCreative(r){return{
+    camp:fC(r,['Nom de la campagne','Campaign name']),
+    adset:fC(r,["Nom de l'ensemble de publicités",'Ad set name']),
+    adName:fC(r,['Nom de la publicité','Ad name']),
+    thumb:fC(r,['Ad creative thumbnail URL','URL de la miniature de la création']),
+    img:fC(r,['Ad creative image URL',"URL de l'image de la création"]),
+    title:fC(r,['Ad title']),
+    dt:fC(r,['Date']),
+    imp:pN(fC(r,['Impressions'])),
+    cl:pN(fC(r,['Clics (tous)','Clicks (all)'])),
+    cost:pN(fC(r,['Coût (EUR)','Cost (EUR)'])),
+    ctr:pP(fC(r,['CTR (tous)','CTR'])),
+    leads:pN(fC(r,['Prospects sur Facebook','Facebook leads'])),
+    cpl:pN(fC(r,['Cost per on-Facebook lead','Cost per lead']))
+}}
+
 function setConn(p,ok,n){
-    document.getElementById(p+'ConnInfo').textContent=ok?n+' lignes via Supermetrics':'Aucune donnée';
-    document.getElementById(p+'ConnSt').className='conn-status '+(ok?'ok':'warn');
-    document.getElementById(p+'ConnLbl').textContent=ok?'Connecté':'Erreur';
+    var info=document.getElementById(p+'ConnInfo');
+    var stEl=document.getElementById(p+'ConnSt');
+    var lbl=document.getElementById(p+'ConnLbl');
+    if(info)info.textContent=ok?n+' lignes via The Sheep':'Aucune donnée';
+    if(stEl)stEl.className='conn-status '+(ok?'ok':'warn');
+    if(lbl)lbl.textContent=ok?'Connecté':'Erreur';
 }
 
 // ══ DATE PICKER ══
@@ -850,52 +902,33 @@ document.querySelectorAll('.nav-item[data-page]').forEach(item=>{
 });
 
 // ══ KPIs ══
-function renderKPIs(p){
-    const d=getData(p),sp=sum(d,'cost'),cv=sum(d,'conv'),ld=sum(d,'leads'),cl=sum(d,'cl'),im=sum(d,'imp');
-    const totalActions=cv+ld,cpa=totalActions>0?sp/totalActions:0,ctr=im>0?(cl/im)*100:0;
-    const lbl=p==='all'?'Meta + Google':p==='meta'?'Meta Ads':'Google Ads';
-    const actSub=ld>0?fN(cv)+' conv. + '+fN(ld)+' leads':fN(im)+' impressions';
+function renderKPIs(){
+    const d=getData(),sp=sum(d,'cost'),ld=sum(d,'leads'),cl=sum(d,'cl'),im=sum(d,'imp');
+    const cpl=ld>0?sp/ld:0,ctr=im>0?(cl/im)*100:0;
     document.getElementById('kpiGrid').innerHTML=kpiHTML([
-        {label:'Dépenses totales',value:fE(sp),sub:lbl,icon:'orange',svg:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
-        {label:ld>0?'Actions totales':'Conversions',value:fN(totalActions),sub:actSub,icon:'orange',svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>'},
-        {label:ld>0?'Coût / Action':'Coût / Conversion',value:totalActions>0?fE2(cpa):'-',sub:fN(cl)+' clics',icon:'orange',svg:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
-        {label:'CTR moyen',value:fPct(ctr),sub:lbl,icon:'orange',svg:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'}
+        {label:'Dépenses totales',value:fE(sp),sub:'Meta Ads',icon:'orange',svg:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
+        {label:'Candidatures',value:fN(ld),sub:fN(im)+' impressions',icon:'orange',svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>'},
+        {label:'Coût / Candidature',value:ld>0?fE2(cpl):'-',sub:fN(cl)+' clics',icon:'orange',svg:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
+        {label:'CTR moyen',value:fPct(ctr),sub:'Meta Ads',icon:'orange',svg:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'}
     ]);
 }
 function kpiHTML(items){return items.map(i=>'<div class="kpi-card"><div class="kpi-header"><span class="kpi-label">'+i.label+'</span><div class="kpi-icon '+i.icon+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+i.svg+'</svg></div></div><div class="kpi-value">'+i.value+'</div><div class="kpi-footer"><span class="kpi-sub">'+i.sub+'</span></div></div>').join('')}
 
 // ══ OVERVIEW CHARTS ══
 function renderOverviewCharts(){
-    const mm=grpMonth(MD),gm=grpMonth(GD);
-    const ks=[...new Set([...Object.keys(mm),...Object.keys(gm)])].sort();
-    // Spend over time
-    makeChart('spendChart','bar',ks.map(mLabel),[{label:'Meta',data:ks.map(k=>sum(mm[k]||[],'cost')),backgroundColor:'rgba(24,119,242,.75)',borderRadius:6,borderSkipped:false},{label:'Google',data:ks.map(k=>sum(gm[k]||[],'cost')),backgroundColor:'rgba(52,168,83,.65)',borderRadius:6,borderSkipped:false}],{y:{ticks:{callback:v=>fE(v)}}});
-    // Actions over time (conv+leads)
-    makeChart('convChart','line',ks.map(mLabel),[{label:'Meta',data:ks.map(k=>{const d=mm[k]||[];return sum(d,'conv')+sum(d,'leads')}),borderColor:'#1877f2',backgroundColor:'rgba(24,119,242,.1)',borderWidth:2.5,fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#1877f2'},{label:'Google',data:ks.map(k=>sum(gm[k]||[],'conv')),borderColor:'#34a853',backgroundColor:'rgba(52,168,83,.08)',borderWidth:2.5,fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#34a853'}],{y:{beginAtZero:true}});
-    // Budget doughnuts — Meta
-    const mg=grpAd(MD),mLabs=[],mVals=[],mCols=['#1877f2','#42a5f5','#64b5f6','#90caf9','#bbdefb','#e3f2fd'];
+    const mm=grpMonth(MD);
+    const ks=Object.keys(mm).sort();
+    makeChart('spendChart','bar',ks.map(mLabel),[{label:'Meta Ads',data:ks.map(k=>sum(mm[k]||[],'cost')),backgroundColor:'rgba(230,126,34,.75)',borderRadius:6,borderSkipped:false}],{y:{ticks:{callback:v=>fE(v)}}});
+    makeChart('convChart','bar',ks.map(mLabel),[{label:'Candidatures',data:ks.map(k=>sum(mm[k]||[],'leads')),backgroundColor:'rgba(24,119,242,.7)',borderRadius:6,borderSkipped:false}],{y:{beginAtZero:true}});
+    const mg=grpAd(MD),mLabs=[],mVals=[],mCols=['#e67e22','#f0932b','#f39c12','#d35400','#e74c3c','#c0392b','#2ecc71','#27ae60'];
     Object.entries(mg).sort((a,b)=>sum(b[1],'cost')-sum(a[1],'cost')).forEach(([n,r])=>{mLabs.push(n);mVals.push(sum(r,'cost'))});
     makeDoughnut('budgetMetaChart',mLabs,mVals,mCols);
-    // Budget doughnuts — Google
-    const gg=grpAd(GD),gLabs=[],gVals=[],gCols=['#34a853','#66bb6a','#a5d6a7','#4caf50','#81c784','#c8e6c9'];
-    Object.entries(gg).sort((a,b)=>sum(b[1],'cost')-sum(a[1],'cost')).forEach(([n,r])=>{gLabs.push(n);gVals.push(sum(r,'cost'))});
-    makeDoughnut('budgetGoogleChart',gLabs,gVals,gCols);
-    // CTR — Meta
     const mAg=grpAd(MD),mCtrL=[],mCtrV=[];
     Object.entries(mAg).forEach(([n,rs])=>{const im=sum(rs,'imp'),cl=sum(rs,'cl');mCtrL.push(n);mCtrV.push(im>0?Math.round((cl/im)*10000)/100:0)});
-    makeChart('ctrMetaChart','bar',mCtrL,[{data:mCtrV,backgroundColor:'rgba(24,119,242,.65)',borderRadius:6,borderSkipped:false}],{x:{ticks:{callback:v=>v+'%'}}},{indexAxis:'y'});
-    // CTR — Google
-    const gAg=grpAd(GD),gCtrL=[],gCtrV=[];
-    Object.entries(gAg).forEach(([n,rs])=>{const im=sum(rs,'imp'),cl=sum(rs,'cl');gCtrL.push(n);gCtrV.push(im>0?Math.round((cl/im)*10000)/100:0)});
-    makeChart('ctrGoogleChart','bar',gCtrL,[{data:gCtrV,backgroundColor:'rgba(52,168,83,.6)',borderRadius:6,borderSkipped:false}],{x:{ticks:{callback:v=>v+'%'}}},{indexAxis:'y'});
-    // Actions par service — Meta (leads only, no conv for MEB)
+    makeChart('ctrMetaChart','bar',mCtrL,[{data:mCtrV,backgroundColor:'rgba(230,126,34,.65)',borderRadius:6,borderSkipped:false}],{x:{ticks:{callback:v=>v+'%'}}},{indexAxis:'y'});
     const mActL=[],mLeadV=[];
     Object.entries(mAg).sort((a,b)=>sum(b[1],'leads')-sum(a[1],'leads')).forEach(([n,rs])=>{mActL.push(n);mLeadV.push(sum(rs,'leads'))});
-    makeChart('actMetaChart','bar',mActL,[{label:'Leads',data:mLeadV,backgroundColor:'rgba(230,126,34,.7)',borderRadius:6,borderSkipped:false}],{y:{beginAtZero:true}},{indexAxis:'y'});
-    // Actions par service — Google
-    const gActL=[],gConvV=[];
-    Object.entries(gAg).sort((a,b)=>sum(b[1],'conv')-sum(a[1],'conv')).forEach(([n,rs])=>{gActL.push(n);gConvV.push(sum(rs,'conv'))});
-    makeChart('actGoogleChart','bar',gActL,[{data:gConvV,backgroundColor:'rgba(230,126,34,.7)',borderRadius:6,borderSkipped:false}],{y:{beginAtZero:true}},{indexAxis:'y'});
+    makeChart('actMetaChart','bar',mActL,[{label:'Candidatures',data:mLeadV,backgroundColor:'rgba(230,126,34,.7)',borderRadius:6,borderSkipped:false}],{y:{beginAtZero:true}},{indexAxis:'y'});
 }
 
 // ══ META PAGE ══
@@ -906,8 +939,8 @@ function renderMetaPage(){
     const ic='meta-i';
     document.getElementById('metaKpiGrid').innerHTML=kpiHTML([
         {label:'Dépenses (Meta Ads)',value:fE(sp),sub:'Facebook & Instagram',icon:ic,svg:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
-        {label:'Leads',value:fN(ld),sub:fN(im)+' impressions',icon:ic,svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'},
-        {label:'Coût / Lead',value:ld>0?fE2(cpl):'-',sub:fN(cl)+' clics',icon:ic,svg:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
+        {label:'Candidatures',value:fN(ld),sub:fN(im)+' impressions',icon:ic,svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'},
+        {label:'Coût / Candidature',value:ld>0?fE2(cpl):'-',sub:fN(cl)+' clics',icon:ic,svg:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
         {label:'CTR',value:fPct(ctr),sub:'Moyenne',icon:ic,svg:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'}
     ]);
     // Charts
@@ -924,60 +957,29 @@ function renderMetaPage(){
     }).join('');
 }
 
-// ══ GOOGLE PAGE ══
-function renderGooglePage(){
-    const d=GD,sp=sum(d,'cost'),cv=sum(d,'conv'),cl=sum(d,'cl'),im=sum(d,'imp');
-    const cpl=cv>0?sp/cv:0,ctr=im>0?(cl/im)*100:0;
-    const ic='google-i';
-    document.getElementById('googleKpiGrid').innerHTML=kpiHTML([
-        {label:'Dépenses',value:fE(sp),sub:'Google Ads',icon:ic,svg:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
-        {label:'Conversions',value:fN(cv),sub:fN(im)+' impr.',icon:ic,svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'},
-        {label:'Coût / Conv.',value:cv>0?fE2(cpl):'-',sub:fN(cl)+' clics',icon:ic,svg:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
-        {label:'CTR',value:fPct(ctr),sub:'Moyenne',icon:ic,svg:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'}
-    ]);
-    const mo=grpMonth(d),ks=Object.keys(mo).sort();
-    makeChart('googleSpendChart','bar',ks.map(mLabel),[{data:ks.map(k=>sum(mo[k],'cost')),backgroundColor:'#34a853bb',borderRadius:6,borderSkipped:false}],{y:{ticks:{callback:v=>fE(v)}}});
-    makeChart('googleConvChart','line',ks.map(mLabel),[{data:ks.map(k=>sum(mo[k],'conv')),borderColor:'#34a853',backgroundColor:'rgba(52,168,83,.08)',borderWidth:2.5,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#34a853'}],{y:{beginAtZero:true}});
-    const ag=grpAd(d),tbody=document.getElementById('googleTableBody');
-    const entries=Object.entries(ag).sort((a,b)=>sum(b[1],'cost')-sum(a[1],'cost'));
-    tbody.innerHTML=entries.map(([name,rows])=>{const im2=sum(rows,'imp'),cl2=sum(rows,'cl'),co=sum(rows,'cost'),cv2=sum(rows,'conv'),ct=im2>0?(cl2/im2)*100:0,cp=cv2>0?co/cv2:0;return'<tr><td><strong style="color:var(--text-primary)">'+name+'</strong></td><td>'+fN(im2)+'</td><td>'+fN(cl2)+'</td><td class="td-b">'+fPct(ct)+'</td><td class="td-b">'+fE2(co)+'</td><td class="td-b">'+fN(cv2)+'</td><td>'+(cv2>0?fE2(cp):'-')+'</td></tr>'}).join('');
-}
-
 // ══ REPORTS ══
 function renderReports(){
     const el=document.getElementById('platformSummary');
-    el.innerHTML='';
-    [{k:'meta',l:'Meta Ads',d:MD,c:'var(--meta-blue)',bg:'var(--meta-blue-soft)'},{k:'google',l:'Google Ads',d:GD,c:'var(--google-blue)',bg:'var(--google-soft)'}].forEach(p=>{
-        const sp=sum(p.d,'cost'),cv=sum(p.d,'conv'),ld=sum(p.d,'leads'),cl=sum(p.d,'cl'),im=sum(p.d,'imp');
-        const totalAct=cv+ld,cpa=totalAct>0?sp/totalAct:0,ctr=im>0?(cl/im)*100:0;
-        const isMeta=p.k==='meta';
-        const actLabel=isMeta?'Leads':'Conversions';
-        const actVal=isMeta?ld:cv;
-        el.innerHTML+='<div class="card"><div class="plat-block-header"><div class="dot" style="background:'+p.c+'"></div><strong>'+p.l+'</strong></div><div class="plat-metrics"><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">Dépenses</div><div class="val">'+fE(sp)+'</div></div><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">'+actLabel+'</div><div class="val">'+fN(actVal)+'</div></div><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">'+(isMeta?'Coût/Lead':'CPL')+'</div><div class="val">'+(totalAct>0?fE2(cpa):'-')+'</div></div><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">CTR</div><div class="val">'+fPct(ctr)+'</div></div><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">Impressions</div><div class="val">'+fN(im)+'</div></div><div class="plat-metric" style="background:'+p.bg+'"><div class="lbl">Clics</div><div class="val">'+fN(cl)+'</div></div></div></div>';
-    });
-    const mm=grpMonth(MD),gm=grpMonth(GD),ks=[...new Set([...Object.keys(mm),...Object.keys(gm)])].sort();
-    const mCPL=ks.map(k=>{const d=mm[k]||[];const c=sum(d,'cost'),v=sum(d,'conv')+sum(d,'leads');return v>0?Math.round(c/v*100)/100:null});
-    const gCPL=ks.map(k=>{const d=gm[k]||[];const c=sum(d,'cost'),v=sum(d,'conv');return v>0?Math.round(c/v*100)/100:null});
+    const sp=sum(MD,'cost'),ld=sum(MD,'leads'),cl=sum(MD,'cl'),im=sum(MD,'imp');
+    const cpl=ld>0?sp/ld:0,ctr=im>0?(cl/im)*100:0;
+    el.innerHTML='<div class="card"><div class="plat-block-header"><div class="dot" style="background:var(--meta-blue)"></div><strong>Meta Ads</strong></div><div class="plat-metrics"><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">Dépenses</div><div class="val">'+fE(sp)+'</div></div><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">Candidatures</div><div class="val">'+fN(ld)+'</div></div><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">Coût/Candidature</div><div class="val">'+(ld>0?fE2(cpl):'-')+'</div></div><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">CTR</div><div class="val">'+fPct(ctr)+'</div></div><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">Impressions</div><div class="val">'+fN(im)+'</div></div><div class="plat-metric" style="background:var(--meta-blue-soft)"><div class="lbl">Clics</div><div class="val">'+fN(cl)+'</div></div></div></div>';
+    const mm=grpMonth(MD),ks=Object.keys(mm).sort();
+    const mCPL=ks.map(k=>{const d=mm[k]||[];const c=sum(d,'cost'),v=sum(d,'leads');return v>0?Math.round(c/v*100)/100:null});
     makeChart('cplTrendChart','line',ks.map(mLabel),[
-        {label:'Meta CPL',data:mCPL,borderColor:'#1877f2',backgroundColor:'rgba(24,119,242,.08)',borderWidth:2.5,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#1877f2',spanGaps:true},
-        {label:'Google CPL',data:gCPL,borderColor:'#34a853',backgroundColor:'rgba(52,168,83,.06)',borderWidth:2.5,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#34a853',spanGaps:true}
+        {label:'Coût/Candidature',data:mCPL,borderColor:'#e67e22',backgroundColor:'rgba(230,126,34,.08)',borderWidth:2.5,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#e67e22',spanGaps:true}
     ],{y:{ticks:{callback:v=>v+' €'}}});
 }
 
 // ══ TABLE ══
-function renderTable(p){
-    const d=getData(p),g={};
-    d.forEach(r=>{const k=r.p+'::'+(r.ad||r.camp||'Autre');if(!g[k])g[k]={p:r.p,n:r.ad||r.camp||'Autre',rows:[]};g[k].rows.push(r)});
+function renderTable(){
+    const d=getData(),g={};
+    d.forEach(r=>{const k=r.ad||r.camp||'Autre';if(!g[k])g[k]={n:k,rows:[]};g[k].rows.push(r)});
     const tb=document.getElementById('tableBody'),es=Object.values(g).sort((a,b)=>sum(b.rows,'cost')-sum(a.rows,'cost'));
-    if(!es.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-tertiary)">Aucune donnée sur cette période</td></tr>';return}
-    tb.innerHTML=es.map(e=>{const im=sum(e.rows,'imp'),cl=sum(e.rows,'cl'),co=sum(e.rows,'cost'),cv=sum(e.rows,'conv'),ld=sum(e.rows,'leads');
-        const act=cv+ld,ct=im>0?(cl/im)*100:0,cp=act>0?co/act:0;
-        const pp=act>0&&cp>0?Math.min(100,Math.max(10,100-(cp/80*100))):10,pc=pp>65?'g':pp>40?'m':'l';
-        const isM=e.p==='meta';
-        const ico=isM?'<div class="camp-icon meta-bg">'+ICO_META+'</div>':'<div class="camp-icon google-bg">'+ICO_GOOG+'</div>';
-        const platLabel=isM?'Meta':'Google';
-        const actLabel=isM?fN(ld):fN(cv);
-        return'<tr><td><div class="camp-name">'+ico+'<div class="camp-info"><div class="n">'+e.n+'</div></div></div></td><td>'+platLabel+'</td><td>'+fN(im)+'</td><td>'+fN(cl)+'</td><td class="td-b">'+fPct(ct)+'</td><td class="td-b">'+fE2(co)+'</td><td class="td-b">'+actLabel+'</td><td>'+(act>0?fE2(cp):'-')+'</td><td><div class="perf-bar"><div class="perf-fill '+pc+'" style="width:'+pp+'%"></div></div></td></tr>'}).join('');
+    if(!es.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-tertiary)">Aucune donnée sur cette période</td></tr>';return}
+    tb.innerHTML=es.map(e=>{const im=sum(e.rows,'imp'),cl=sum(e.rows,'cl'),co=sum(e.rows,'cost'),ld=sum(e.rows,'leads');
+        const ct=im>0?(cl/im)*100:0,cp=ld>0?co/ld:0;
+        const pp=ld>0&&cp>0?Math.min(100,Math.max(10,100-(cp/80*100))):10,pc=pp>65?'g':pp>40?'m':'l';
+        return'<tr><td><div class="camp-name"><div class="camp-icon meta-bg">'+ICO_META+'</div><div class="camp-info"><div class="n">'+e.n+'</div></div></div></td><td>'+fN(im)+'</td><td>'+fN(cl)+'</td><td class="td-b">'+fPct(ct)+'</td><td class="td-b">'+fE2(co)+'</td><td class="td-b">'+fN(ld)+'</td><td>'+(ld>0?fE2(cp):'-')+'</td><td><div class="perf-bar"><div class="perf-fill '+pc+'" style="width:'+pp+'%"></div></div></td></tr>'}).join('');
 }
 
 // ══ CHART FACTORIES ══
@@ -995,8 +997,25 @@ function makeDoughnut(id,labels,data,colors){
 }
 
 // ══ INTERACTIONS ══
-function switchPlatform(p,btn){curPlatform=p;document.querySelectorAll('#page-overview .platform-tab').forEach(function(t){t.classList.remove('active')});btn.classList.add('active');renderKPIs(p)}
-function filterTable(p,btn){curTableFilter=p;btn.closest('.table-filters').querySelectorAll('.filter-chip').forEach(function(c){c.classList.remove('active')});btn.classList.add('active');renderTable(p)}
+// ══ CREATIVES ══
+function renderCreatives(){
+    var card=document.getElementById('creativeCard');
+    if(!card)return;
+    var cd=filterByDate(filterByCamp(allCreatives));
+    if(!cd.length){card.style.display='none';return}
+    card.style.display='';
+    var g={};
+    cd.forEach(function(r){var k=r.adName||'Autre';if(!g[k])g[k]={n:k,thumb:r.thumb||r.img||'',rows:[]};g[k].rows.push(r)});
+    var tb=document.getElementById('creativeTableBody');
+    var es=Object.values(g).sort(function(a,b){return sum(b.rows,'cost')-sum(a.rows,'cost')});
+    tb.innerHTML=es.map(function(e){
+        var im=sum(e.rows,'imp'),cl=sum(e.rows,'cl'),co=sum(e.rows,'cost'),ld=sum(e.rows,'leads');
+        var ct=im>0?(cl/im)*100:0,cp=ld>0?co/ld:0;
+        var thumbHtml=e.thumb?'<img src="'+e.thumb+'" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0" onerror="this.style.display=\'none\'">':'';
+        var shortName=cleanAd(e.n);
+        return'<tr><td><div style="display:flex;align-items:center;gap:8px">'+thumbHtml+'<span style="font-weight:600;color:var(--text-primary);font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+e.n.replace(/"/g,'&quot;')+'">'+shortName+'</span></div></td><td class="td-b">'+fE2(co)+'</td><td>'+fN(im)+'</td><td>'+fPct(ct)+'</td><td class="td-b">'+fN(ld)+'</td><td>'+(ld>0?fE2(cp):'-')+'</td></tr>'
+    }).join('');
+}
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show')}
 document.getElementById('sidebarOverlay').addEventListener('click',toggleSidebar);
 
@@ -1012,21 +1031,17 @@ function pE2(n){var p=Math.abs(n).toFixed(2).split('.');var s=p[0],d=p[1],r='',c
 function pPct(n){return n.toFixed(2).replace('.',',')+' %'}
 
 var GLOSSAIRE={
-    depenses:{term:'Depenses totales',def:"Budget total investi en publicite sur Meta Ads (Facebook/Instagram) et Google Ads sur la periode selectionnee."},
+    depenses:{term:'Depenses totales',def:"Budget total investi en publicite sur Meta Ads (Facebook/Instagram) sur la periode selectionnee."},
     impressions:{term:'Impressions',def:"Nombre de fois ou vos publicites ont ete affichees a l'ecran. Une impression = une vue de votre annonce, meme si la personne ne clique pas."},
     clics:{term:'Clics',def:"Nombre de fois ou quelqu'un a clique sur votre publicite. Inclut tous les types de clics (lien, image, bouton...)."},
     ctr:{term:'CTR (Taux de clics)',def:"Pourcentage de personnes qui cliquent apres avoir vu votre pub. Formule : (Clics / Impressions) x 100. Un bon CTR se situe generalement entre 1% et 3%."},
-    actions:{term:'Actions (Leads + Conversions)',def:"Total des resultats concrets obtenus : formulaires remplis (leads Meta) + conversions Google (appels, devis...). C'est l'indicateur le plus important pour mesurer l'efficacite."},
-    cpa:{term:'Cout par Action',def:"Combien vous coute en moyenne chaque lead ou conversion. Formule : Depenses / Actions. Plus ce chiffre est bas, plus vos publicites sont rentables."},
+    actions:{term:'Candidatures',def:"Nombre de formulaires de candidature franchise remplis via Meta Ads. C'est l'indicateur le plus important pour mesurer l'efficacite de la campagne de recrutement."},
+    cpa:{term:'Cout par Candidature',def:"Combien coute en moyenne chaque candidature franchise. Formule : Depenses / Candidatures. Plus ce chiffre est bas, plus les publicites sont rentables."},
     cpc:{term:'CPC (Cout par Clic)',def:"Prix moyen paye pour chaque clic sur votre publicite. Formule : Depenses totales / Nombre de clics."},
-    meta_depenses:{term:'Depenses Meta',def:"Budget investi uniquement sur Meta Ads (Facebook et Instagram)."},
-    meta_leads:{term:'Leads Meta',def:"Nombre de formulaires de contact remplis via vos publicites Facebook/Instagram. Chaque lead represente un prospect potentiel interesse par vos services."},
-    meta_cpl:{term:'Cout par Lead (Meta)',def:"Prix moyen pour obtenir un prospect via Meta Ads. Formule : Depenses Meta / Nombre de leads."},
+    meta_depenses:{term:'Depenses Meta',def:"Budget investi sur Meta Ads (Facebook et Instagram)."},
+    meta_leads:{term:'Candidatures Meta',def:"Nombre de formulaires de candidature franchise remplis via vos publicites Facebook/Instagram."},
+    meta_cpl:{term:'Cout par Candidature (Meta)',def:"Prix moyen pour obtenir une candidature franchise via Meta Ads. Formule : Depenses Meta / Nombre de candidatures."},
     meta_ctr:{term:'CTR Meta',def:"Taux de clics specifique a vos publicites Facebook et Instagram."},
-    google_depenses:{term:'Depenses Google',def:"Budget investi uniquement sur Google Ads (campagnes Search et Display)."},
-    google_conv:{term:'Conversions Google',def:"Nombre d'objectifs atteints via Google Ads."},
-    google_cpconv:{term:'Cout par Conversion (Google)',def:"Prix moyen pour obtenir une conversion via Google Ads. Formule : Depenses Google / Nombre de conversions."},
-    google_ctr:{term:'CTR Google',def:"Taux de clics specifique a vos annonces Google Ads."}
 };
 
 function imgToDataURL(src){
@@ -1115,38 +1130,31 @@ async function generatePDF(){
     document.getElementById('pdfGenBtn').style.display='none';
     document.getElementById('pdfGenerating').classList.add('show');
 
-    var pdfMD=pdfFilterData(allMD);
-    var pdfGD=pdfFilterData(allGD);
-    var all=[].concat(pdfMD,pdfGD);
+    var pdfMD=pdfFilterData(filterByCamp(allMD));
+    var all=pdfMD;
     var sp=sum(all,'cost'),im=sum(all,'imp'),cl=sum(all,'cl');
-    var cv=sum(pdfGD,'conv'),ld=sum(pdfMD,'leads');
-    var act=cv+ld,ctr=im>0?(cl/im)*100:0;
-    var cpa=act>0?sp/act:0,xCpc=cl>0?sp/cl:0;
-    var mSp=sum(pdfMD,'cost'),mIm=sum(pdfMD,'imp'),mCl=sum(pdfMD,'cl');
-    var mCtr=mIm>0?(mCl/mIm)*100:0,mCpl=ld>0?mSp/ld:0;
-    var gSp=sum(pdfGD,'cost'),gIm=sum(pdfGD,'imp'),gCl=sum(pdfGD,'cl');
-    var gCtr=gIm>0?(gCl/gIm)*100:0,gCpconv=cv>0?gSp/cv:0;
+    var ld=sum(all,'leads');
+    var ctr=im>0?(cl/im)*100:0;
+    var cpa=ld>0?sp/ld:0,xCpc=cl>0?sp/cl:0;
+    var mSp=sp,mIm=im,mCl=cl;
+    var mCtr=ctr,mCpl=ld>0?mSp/ld:0;
 
     var dates=all.map(function(r){return normDate(r.dt)}).filter(Boolean).sort();
     var period=dates.length?formatDateFR(dates[0])+' - '+formatDateFR(dates[dates.length-1]):'Periode inconnue';
     var today=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 
     var KPI_MAP={
-        depenses:{label:'Depenses totales',value:pE(sp),sub:'Meta + Google Ads',color:[230,126,34]},
-        impressions:{label:'Impressions',value:pN2(im),sub:'Toutes plateformes',color:[52,152,219]},
+        depenses:{label:'Depenses totales',value:pE(sp),sub:'Meta Ads',color:[230,126,34]},
+        impressions:{label:'Impressions',value:pN2(im),sub:'Meta Ads',color:[52,152,219]},
         clics:{label:'Clics',value:pN2(cl),sub:'Tous clics',color:[46,204,113]},
         ctr:{label:'CTR moyen',value:pPct(ctr),sub:'Taux de clics',color:[155,89,182]},
-        actions:{label:'Actions totales',value:pN2(act),sub:pN2(ld)+' leads + '+pN2(cv)+' conv.',color:[230,126,34]},
-        cpa:{label:'Cout / Action',value:act>0?pE2(cpa):'-',sub:'Moyenne globale',color:[231,76,60]},
+        actions:{label:'Candidatures',value:pN2(ld),sub:pN2(im)+' impressions',color:[230,126,34]},
+        cpa:{label:'Cout / Candidature',value:ld>0?pE2(cpa):'-',sub:'Moyenne',color:[231,76,60]},
         cpc:{label:'CPC moyen',value:cl>0?pE2(xCpc):'-',sub:'Cout par clic',color:[243,156,18]},
         meta_depenses:{label:'Depenses Meta',value:pE(mSp),sub:'Facebook & Instagram',color:[24,119,242]},
-        meta_leads:{label:'Leads Meta',value:pN2(ld),sub:pN2(mIm)+' impressions',color:[24,119,242]},
-        meta_cpl:{label:'Cout / Lead',value:ld>0?pE2(mCpl):'-',sub:'Meta Ads',color:[24,119,242]},
-        meta_ctr:{label:'CTR Meta',value:pPct(mCtr),sub:pN2(mCl)+' clics',color:[24,119,242]},
-        google_depenses:{label:'Depenses Google',value:pE(gSp),sub:'Search & Display',color:[52,168,83]},
-        google_conv:{label:'Conversions',value:pN2(cv),sub:pN2(gIm)+' impressions',color:[52,168,83]},
-        google_cpconv:{label:'Cout / Conv.',value:cv>0?pE2(gCpconv):'-',sub:'Google Ads',color:[52,168,83]},
-        google_ctr:{label:'CTR Google',value:pPct(gCtr),sub:pN2(gCl)+' clics',color:[52,168,83]}
+        meta_leads:{label:'Candidatures',value:pN2(ld),sub:pN2(mIm)+' impressions',color:[24,119,242]},
+        meta_cpl:{label:'Cout / Candidature',value:ld>0?pE2(mCpl):'-',sub:'Meta Ads',color:[24,119,242]},
+        meta_ctr:{label:'CTR Meta',value:pPct(mCtr),sub:pN2(mCl)+' clics',color:[24,119,242]}
     };
 
     // Logo auto-chargé au démarrage
@@ -1155,18 +1163,16 @@ async function generatePDF(){
     // Pre-render historical chart if selected
     var chartImg=null;
     if(selected.indexOf('historique')!==-1){
-        var _mm=grpMonth(pdfMD),_gm=grpMonth(pdfGD);
-        var cks=[].concat(Object.keys(_mm),Object.keys(_gm)).filter(function(v,i,a){return a.indexOf(v)===i}).sort();
+        var _mm=grpMonth(pdfMD);
+        var cks=Object.keys(_mm).sort();
         if(cks.length>=1){
             chartImg=await renderChartToImage({
                 type:'bar',
                 data:{
                     labels:cks.map(mLabel),
                     datasets:[
-                        {label:'Depenses Meta (EUR)',data:cks.map(function(k){return sum(_mm[k]||[],'cost')}),backgroundColor:'rgba(24,119,242,0.75)',borderRadius:4,order:2,yAxisID:'y'},
-                        {label:'Depenses Google (EUR)',data:cks.map(function(k){return sum(_gm[k]||[],'cost')}),backgroundColor:'rgba(52,168,83,0.75)',borderRadius:4,order:2,yAxisID:'y'},
-                        {label:'Leads Meta',data:cks.map(function(k){return sum(_mm[k]||[],'leads')}),type:'line',borderColor:'#e67e22',backgroundColor:'transparent',borderWidth:3,pointRadius:5,pointBackgroundColor:'#e67e22',tension:0.3,fill:false,order:1,yAxisID:'y1'},
-                        {label:'Conv. Google',data:cks.map(function(k){return sum(_gm[k]||[],'conv')}),type:'line',borderColor:'#ea4335',backgroundColor:'transparent',borderWidth:3,pointRadius:5,pointBackgroundColor:'#ea4335',borderDash:[6,3],tension:0.3,fill:false,order:1,yAxisID:'y1'}
+                        {label:'Depenses Meta (EUR)',data:cks.map(function(k){return sum(_mm[k]||[],'cost')}),backgroundColor:'rgba(230,126,34,0.75)',borderRadius:4,order:2,yAxisID:'y'},
+                        {label:'Candidatures',data:cks.map(function(k){return sum(_mm[k]||[],'leads')}),type:'line',borderColor:'#1877f2',backgroundColor:'transparent',borderWidth:3,pointRadius:5,pointBackgroundColor:'#1877f2',tension:0.3,fill:false,order:1,yAxisID:'y1'}
                     ]
                 },
                 options:{
@@ -1174,7 +1180,7 @@ async function generatePDF(){
                     scales:{
                         x:{grid:{display:false},ticks:{font:{size:12,family:"'Plus Jakarta Sans','Inter',sans-serif"}}},
                         y:{position:'left',title:{display:true,text:'Depenses (EUR)',font:{size:11,family:"'Plus Jakarta Sans','Inter',sans-serif"}},grid:{color:'rgba(0,0,0,0.06)'},ticks:{font:{size:11}}},
-                        y1:{position:'right',title:{display:true,text:'Actions',font:{size:11,family:"'Plus Jakarta Sans','Inter',sans-serif"}},grid:{display:false},ticks:{font:{size:11},beginAtZero:true}}
+                        y1:{position:'right',title:{display:true,text:'Candidatures',font:{size:11,family:"'Plus Jakarta Sans','Inter',sans-serif"}},grid:{display:false},ticks:{font:{size:11},beginAtZero:true}}
                     }
                 }
             },900,400);
@@ -1336,7 +1342,7 @@ async function generatePDF(){
         need(85);
         sectionTitle('Historique mensuel');
         doc.setFontSize(7.5);tc(130,130,130);doc.setFont('helvetica','italic');
-        doc.text('Depenses publicitaires et actions obtenues par mois (barres = depenses, lignes = actions)',M,y);
+        doc.text('Depenses publicitaires et candidatures obtenues par mois (barres = depenses, ligne = candidatures)',M,y);
         y+=5;
         var imgW=CW,imgH=CW*400/900;
         need(imgH+8);
@@ -1354,8 +1360,6 @@ async function generatePDF(){
         var budgetData=[];
         var mGroups=Object.entries(grpAd(pdfMD)).sort(function(a,b){return sum(b[1],'cost')-sum(a[1],'cost')});
         mGroups.forEach(function(e){budgetData.push({name:e[0],platform:'Meta',cost:sum(e[1],'cost'),total:mSp,color:[24,119,242]})});
-        var gGroups=Object.entries(grpAd(pdfGD)).sort(function(a,b){return sum(b[1],'cost')-sum(a[1],'cost')});
-        gGroups.forEach(function(e){budgetData.push({name:e[0],platform:'Google',cost:sum(e[1],'cost'),total:gSp,color:[52,168,83]})});
 
         var bRowH=8;
         // Header
@@ -1407,11 +1411,10 @@ async function generatePDF(){
         fc(BRN[0],BRN[1],BRN[2]);doc.rect(M,y,CW,8,'F');
         doc.setFontSize(7.5);doc.setFont('helvetica','bold');tc(255,255,255);
         doc.text('TOTAL',M+4,y+5.5);
-        doc.text('Meta: '+pE2(mSp),M+80,y+5.5);
         tc(OR[0],OR[1],OR[2]);
-        doc.text('Google: '+pE2(gSp),M+120,y+5.5);
+        doc.text(pE2(sp),M+80,y+5.5);
         tc(255,255,255);
-        doc.text(pE2(sp),W-M-4,y+5.5,{align:'right'});
+        doc.text(pN2(ld)+' candidatures',W-M-4,y+5.5,{align:'right'});
         y+=14;
     }
 
@@ -1433,7 +1436,7 @@ async function generatePDF(){
             {l:'CLICS',      x:M+96,    w:18, a:'right'},
             {l:'CTR',        x:M+114,   w:16, a:'right'},
             {l:'DEPENSES',   x:M+130,   w:26, a:'right'},
-            {l:'ACTIONS',    x:M+156,   w:CW-156, a:'right'}
+            {l:'CAND.',    x:M+156,   w:CW-156, a:'right'}
         ];
 
         function drawTH(){
@@ -1450,15 +1453,15 @@ async function generatePDF(){
 
         // Build rows
         var allG={};
-        all.forEach(function(r){var k=r.p+'::'+(r.ad||r.camp||'Autre');if(!allG[k])allG[k]={p:r.p,n:r.ad||r.camp||'Autre',rows:[]};allG[k].rows.push(r)});
+        all.forEach(function(r){var k=r.ad||r.camp||'Autre';if(!allG[k])allG[k]={p:'meta',n:k,rows:[]};allG[k].rows.push(r)});
         var sortedG=Object.values(allG).sort(function(a,b){return sum(b.rows,'cost')-sum(a.rows,'cost')});
 
         sortedG.forEach(function(e,i){
             // Page break? -> repeat header
             if(y+tRH>=LIMIT){y=newPage();drawTH()}
 
-            var iM=sum(e.rows,'imp'),cL=sum(e.rows,'cl'),cO=sum(e.rows,'cost'),cV=sum(e.rows,'conv'),lD=sum(e.rows,'leads');
-            var ct=iM>0?(cL/iM)*100:0,actVal=e.p==='meta'?lD:cV;
+            var iM=sum(e.rows,'imp'),cL=sum(e.rows,'cl'),cO=sum(e.rows,'cost'),lD=sum(e.rows,'leads');
+            var ct=iM>0?(cL/iM)*100:0,actVal=lD;
 
             // Zebra
             if(i%2===0){fc(250,249,246);doc.rect(M,y,CW,tRH,'F')}
@@ -1473,8 +1476,7 @@ async function generatePDF(){
 
             // Source
             doc.setFont('helvetica','bold');doc.setFontSize(6.5);
-            if(e.p==='meta'){tc(24,119,242);doc.text('Meta',C[1].x+3,textY)}
-            else{tc(52,168,83);doc.text('Google',C[1].x+3,textY)}
+            tc(24,119,242);doc.text('Meta',C[1].x+3,textY);
 
             // Numbers
             doc.setFontSize(7);doc.setFont('helvetica','normal');tc(70,65,55);
@@ -1497,7 +1499,7 @@ async function generatePDF(){
 
         // Total
         if(y+9>=LIMIT){y=newPage();drawTH()}
-        var tIm=sum(all,'imp'),tCl=sum(all,'cl'),tCo=sum(all,'cost'),tCv=sum(all,'conv'),tLd=sum(all,'leads');
+        var tIm=sum(all,'imp'),tCl=sum(all,'cl'),tCo=sum(all,'cost'),tLd=sum(all,'leads');
         fc(BRN[0],BRN[1],BRN[2]);doc.rect(M,y,CW,8,'F');
         var tY=y+5.5;
         doc.setFontSize(7.5);doc.setFont('helvetica','bold');tc(255,255,255);
@@ -1508,7 +1510,7 @@ async function generatePDF(){
         tc(OR[0],OR[1],OR[2]);
         doc.text(pE2(tCo),C[5].x+C[5].w-3,tY,{align:'right'});
         tc(255,255,255);
-        doc.text(pN2(tCv+tLd),C[6].x+C[6].w-3,tY,{align:'right'});
+        doc.text(pN2(tLd),C[6].x+C[6].w-3,tY,{align:'right'});
         y+=14;
     }
 
