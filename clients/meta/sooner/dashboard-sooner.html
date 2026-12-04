@@ -14,7 +14,7 @@
 --bg:#08060e;--bg2:#0e0b16;
 --card-bg:rgba(174,0,255,0.04);--card-border:rgba(174,0,255,0.10);--card-hover:rgba(174,0,255,0.08);
 --text:#f0eef5;--text2:rgba(240,238,245,0.55);--text3:rgba(240,238,245,0.3);
---meta:#6C5CE7;--gads:#3498DB;--ga4:#636E72;
+--meta:#6C5CE7;--gads:#3498DB;--chatgpt:#10A37F;--ga4:#636E72;
 --cpa-green:#27AE60;--cpa-orange:#E67E22;--cpa-red:#E74C3C;
 --sidebar-bg:#06040a;--sidebar-w:260px;
 --topbar-h:64px;
@@ -233,6 +233,10 @@ tbody td{padding:10px 12px;white-space:nowrap}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
 <span>Programmatique</span>
 </div>
+<div class="nav-item" data-page="chatgpt">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M8 12h8M12 8v8"/></svg>
+<span>ChatGPT Ads</span>
+</div>
 <div class="nav-item" data-page="ga4">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
 <span>GA4 / Site</span>
@@ -346,6 +350,26 @@ Export
 <h3>Informations programmatique</h3>
 <p>Le processus de whitelisting copyright est en cours. Le retargeting est en attente de validation.</p>
 <div contenteditable="true" data-placeholder="Ajoutez vos notes ici..."></div>
+</div>
+</div>
+
+<!-- ===================== PAGE 3b: CHATGPT ADS ===================== -->
+<div class="page" id="page-chatgpt">
+<div class="kpi-grid" id="chatgpt-kpis"></div>
+<div class="charts-row">
+<div class="chart-card"><h3>D&eacute;penses quotidiennes</h3><canvas id="chatgpt-spend-chart"></canvas></div>
+<div class="chart-card"><h3>Conversions quotidiennes</h3><canvas id="chatgpt-conv-chart"></canvas></div>
+</div>
+<div class="table-card"><h3>Campagnes ChatGPT</h3><table id="chatgpt-camp-table"><thead><tr>
+<th data-col="campaign">Campagne</th><th data-col="spend">D&eacute;penses</th><th data-col="impressions">Impressions</th><th data-col="clicks">Clics</th><th data-col="ctr">CTR</th><th data-col="cpc">CPC</th><th data-col="conv">Conversions</th><th data-col="cpa">CPA</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="table-card"><h3>Performance par groupe d'annonces</h3><table id="chatgpt-adgroup-table"><thead><tr>
+<th data-col="adgroup">Groupe d'annonces</th><th data-col="spend">D&eacute;penses</th><th data-col="impressions">Impressions</th><th data-col="clicks">Clics</th><th data-col="ctr">CTR</th><th data-col="cpc">CPC</th><th data-col="conv">Conversions</th><th data-col="cpa">CPA</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="chart-card full" style="margin-bottom:28px"><h3>CPA par groupe d'annonces</h3><canvas id="chatgpt-cpa-chart"></canvas></div>
+<div class="info-block">
+<h3>Notes ChatGPT Ads</h3>
+<p>Les conversions remontent en total (sans s&eacute;paration SVOD / TVOD). Elles ne sont pas int&eacute;gr&eacute;es au CPA SVOD global. Les conversions s'arr&ecirc;tent &agrave; la veille.</p>
 </div>
 </div>
 
@@ -495,7 +519,8 @@ const GIDS = {
   Gads_Conversions: '524787948',
   Ga4_Acquisitions: '911204112',
   Ga4_Ecommerce: '1260256408',
-  Ga4_Funnel: '2093614273'
+  Ga4_Funnel: '2093614273',
+  ChatGPT_Campagnes: '1620290719'
 };
 
 // ---- EXCLUDED CAMPAIGNS ----
@@ -752,7 +777,7 @@ function showSkeletons(){
 var navItems=document.querySelectorAll('.nav-item');
 var pages=document.querySelectorAll('.page');
 var breadcrumb=document.getElementById('breadcrumb');
-var pageNames={overview:'Vue d\u2019ensemble',meta:'Meta Ads',gads:'Programmatique',ga4:'GA4 / Site',bilan:'Bilan Mensuel'};
+var pageNames={overview:'Vue d\u2019ensemble',meta:'Meta Ads',gads:'Programmatique',chatgpt:'ChatGPT Ads',ga4:'GA4 / Site',bilan:'Bilan Mensuel'};
 
 navItems.forEach(function(item){
   item.addEventListener('click',function(){
@@ -909,6 +934,7 @@ function renderAll(){
   try{renderOverview()}catch(e){console.error('[SOONER] Overview error:',e)}
   try{renderMeta()}catch(e){console.error('[SOONER] Meta error:',e)}
   try{renderGads()}catch(e){console.error('[SOONER] Gads error:',e)}
+  try{renderChatGPT()}catch(e){console.error('[SOONER] ChatGPT error:',e)}
   try{renderGa4()}catch(e){console.error('[SOONER] GA4 error:',e)}
   try{renderBilan()}catch(e){console.error('[SOONER] Bilan error:',e)}
 }
@@ -919,11 +945,14 @@ function renderAll(){
 function renderOverview(){
   var metaC=filterByDate(DATA.Meta_Campagnes||[]);
   var gadsC=filterByDate(DATA.Gads_Campagnes||[]);
+  var gptC=filterByDate(DATA.ChatGPT_Campagnes||[]);
   var ga4E=filterByDate(DATA.Ga4_Ecommerce||[]);
 
   var metaSpend=metaC.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0);
   var gadsSpend=gadsC.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0);
-  var totalSpend=metaSpend+gadsSpend;
+  var gptSpend=gptC.reduce(function(s,r){return s+pN(r['Spend'])},0);
+  var gptConv=gptC.reduce(function(s,r){return s+pN(r['Conversions'])},0);
+  var totalSpend=metaSpend+gadsSpend+gptSpend;
 
   // META SVOD = sum of 3 SVOD custom conversions from Meta_Conversions tab
   var metaConv=filterByDate(DATA.Meta_Conversions||[]);
@@ -938,8 +967,9 @@ function renderOverview(){
     return s;
   },0);
   var totalSVOD=metaSvodPurch+gadsSvodPurch;
+  var svodSpend=metaSpend+gadsSpend;
 
-  var cpaSVOD=totalSVOD>0?totalSpend/totalSVOD:0;
+  var cpaSVOD=totalSVOD>0?svodSpend/totalSVOD:0;
 
   // Revenue SVOD from conversion value columns
   var metaSvodRev=metaConv.reduce(function(s,r){
@@ -952,8 +982,8 @@ function renderOverview(){
   },0);
   var totalRevSVOD=metaSvodRev+gadsSvodRev;
 
-  // ROAS = Revenue SVOD / Total Spend
-  var roas=totalSpend>0?totalRevSVOD/totalSpend:0;
+  // ROAS = Revenue SVOD / Spend Meta+Gads (ChatGPT exclu car pas de split SVOD/TVOD)
+  var roas=svodSpend>0?totalRevSVOD/svodSpend:0;
 
   // TVOD purchases from conversion data
   var metaTvodPurch=metaConv.reduce(function(s,r){
@@ -1015,7 +1045,10 @@ function renderOverview(){
   var metaCPrev=filterByRange(DATA.Meta_Campagnes||[],prev.from,prev.to);
   var gadsCPrev=filterByRange(DATA.Gads_Campagnes||[],prev.from,prev.to);
   var ga4EPrev=filterByRange(DATA.Ga4_Ecommerce||[],prev.from,prev.to);
-  var prevSpend=metaCPrev.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0)+gadsCPrev.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0);
+  var gptCPrev=filterByRange(DATA.ChatGPT_Campagnes||[],prev.from,prev.to);
+  var prevGptSpend=gptCPrev.reduce(function(s,r){return s+pN(r['Spend'])},0);
+  var prevSpendTotal=metaCPrev.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0)+gadsCPrev.reduce(function(s,r){return s+pN(r['Cost (EUR)'])},0)+prevGptSpend;
+  var prevSpend=prevSpendTotal-prevGptSpend;
   var metaConvPrev=filterByRange(DATA.Meta_Conversions||[],prev.from,prev.to);
   var gadsConvPrev=filterByRange(DATA.Gads_Conversions||[],prev.from,prev.to);
   var prevSVOD=metaConvPrev.reduce(function(s,r){return s+pN(r['Purchase SVOD Mensuel Classique'])+pN(r['Purchase SVOD Annuel'])+pN(r['Purchase SVOD SOONER+'])},0)+gadsConvPrev.reduce(function(s,r){var n=(r['Conversion type']||'').toLowerCase();return n.indexOf('abonnement')!==-1?s+pN(r['Conversions']):s},0);
@@ -1037,7 +1070,7 @@ function renderOverview(){
 
   var grid=document.getElementById('ov-kpis');
   grid.innerHTML=[
-    kpiCardHTML('ov-kpi-spend',icons[0],fmtE(totalSpend),'D\u00e9penses totales',chg(totalSpend,prevSpend),'ov-spark-0'),
+    kpiCardHTML('ov-kpi-spend',icons[0],fmtE(totalSpend),'D\u00e9penses totales',chg(totalSpend,prevSpendTotal),'ov-spark-0'),
     kpiCardHTML('ov-kpi-svod',icons[1],fmt(totalSVOD),'Achats SVOD',chg(totalSVOD,prevSVOD),'ov-spark-1'),
     kpiCardHTML('ov-kpi-cpa',icons[2],fmtE(cpaSVOD),'CPA SVOD',chg(cpaSVOD,prevCPA)*-1,'ov-spark-2'),
     kpiCardHTML('ov-kpi-rev',icons[3],fmtE(totalRevSVOD),'Revenu SVOD',chg(totalRevSVOD,prevRev),'ov-spark-3'),
@@ -1053,6 +1086,7 @@ function renderOverview(){
   var dailyMap={};
   metaC.forEach(function(r){var d=r.Date;if(!dailyMap[d])dailyMap[d]={spend:0,svod:0,tvod:0,rev:0};dailyMap[d].spend+=pN(r['Cost (EUR)'])});
   gadsC.forEach(function(r){var d=r.Date;if(!dailyMap[d])dailyMap[d]={spend:0,svod:0,tvod:0,rev:0};dailyMap[d].spend+=pN(r['Cost (EUR)'])});
+  gptC.forEach(function(r){var d=r.Date;if(!dailyMap[d])dailyMap[d]={spend:0,svod:0,tvod:0,rev:0};dailyMap[d].spend+=pN(r['Spend'])});
   metaConv.forEach(function(r){var d=r.Date;if(!dailyMap[d])dailyMap[d]={spend:0,svod:0,tvod:0,rev:0};dailyMap[d].svod+=pN(r['Purchase SVOD Mensuel Classique'])+pN(r['Purchase SVOD Annuel'])+pN(r['Purchase SVOD SOONER+']);dailyMap[d].tvod+=pN(r['Purchase TVOD Achat'])+pN(r['Purchase TVOD Location']);dailyMap[d].rev+=pN(r['Purchase SVOD Mensuel Classique conversion value'])+pN(r['Purchase SVOD Annuel conversion value'])+pN(r['Purchase SVOD SOONER+ conversion value'])});
   gadsConv.forEach(function(r){var d=r.Date;if(!dailyMap[d])dailyMap[d]={spend:0,svod:0,tvod:0,rev:0};var name=(r['Conversion type']||'').toLowerCase();if(name.indexOf('abonnement')!==-1){dailyMap[d].svod+=pN(r['Conversions']);dailyMap[d].rev+=pN(r['Conversion value'])}if(name.indexOf('tvod')!==-1||name.indexOf('location')!==-1){dailyMap[d].tvod+=pN(r['Conversions'])}});
   var sortedDays=Object.keys(dailyMap).sort();
@@ -1113,7 +1147,7 @@ function renderOverview(){
   if(ctxD1){
     charts.ovDonutSpend=new Chart(ctxD1,{
       type:'doughnut',
-      data:{labels:['META','Programmatique'],datasets:[{data:[metaSpend,gadsSpend],backgroundColor:['#6C5CE7','#3498DB'],hoverOffset:12,borderWidth:0}]},
+      data:{labels:['META','Programmatique','ChatGPT Ads'],datasets:[{data:[metaSpend,gadsSpend,gptSpend],backgroundColor:['#6C5CE7','#3498DB','#10A37F'],hoverOffset:12,borderWidth:0}]},
       options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+fmtE(ctx.raw)}}}}}
     });
   }
@@ -1122,7 +1156,7 @@ function renderOverview(){
   if(ctxD2){
     charts.ovDonutConv=new Chart(ctxD2,{
       type:'doughnut',
-      data:{labels:['META SVOD','Programmatique SVOD'],datasets:[{data:[metaSvodPurch,gadsSvodPurch],backgroundColor:['#6C5CE7','#3498DB'],hoverOffset:12,borderWidth:0}]},
+      data:{labels:['META SVOD','Programmatique SVOD','ChatGPT (total)'],datasets:[{data:[metaSvodPurch,gadsSvodPurch,gptConv],backgroundColor:['#6C5CE7','#3498DB','#10A37F'],hoverOffset:12,borderWidth:0}]},
       options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom'}}}
     });
   }
@@ -1593,6 +1627,132 @@ function renderGads(){
       kpiCardHTML('gcd-2','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21"/></svg>',fmt(tvodTotal),'Total TVOD (Locations + Achats)','',''),
       kpiCardHTML('gcd-3','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>',fmt(Object.keys(convActMap).length),'Actions de conversion actives','',''),
     ].join('');
+  }
+}
+
+// ============================================================
+//  PAGE 3b: CHATGPT ADS
+// ============================================================
+function renderChatGPT(){
+  var rows=filterByDate(DATA.ChatGPT_Campagnes||[]);
+  if(!rows.length){document.getElementById('chatgpt-kpis').innerHTML='<p style="color:var(--text2);grid-column:1/-1;text-align:center;padding:40px">Aucune donnée ChatGPT Ads sur cette période</p>';return}
+
+  var spend=rows.reduce(function(s,r){return s+pN(r['Spend'])},0);
+  var imp=rows.reduce(function(s,r){return s+pN(r['Impressions'])},0);
+  var clicks=rows.reduce(function(s,r){return s+pN(r['Clicks'])},0);
+  var conv=rows.reduce(function(s,r){return s+pN(r['Conversions'])},0);
+  var ctr=imp>0?(clicks/imp)*100:0;
+  var cpc=clicks>0?spend/clicks:0;
+  var cpa=conv>0?spend/conv:0;
+
+  var prev=getPrevRange();
+  var pRows=filterByRange(DATA.ChatGPT_Campagnes||[],prev.from,prev.to);
+  var pSpend=pRows.reduce(function(s,r){return s+pN(r['Spend'])},0);
+  var pConv=pRows.reduce(function(s,r){return s+pN(r['Conversions'])},0);
+  var pCpa=pConv>0?pSpend/pConv:0;
+  var pClicks=pRows.reduce(function(s,r){return s+pN(r['Clicks'])},0);
+  var pImp=pRows.reduce(function(s,r){return s+pN(r['Impressions'])},0);
+  var pCtr=pImp>0?(pClicks/pImp)*100:0;
+  function chg(c,p){return p>0?((c-p)/p)*100:0}
+
+  var icons=[
+    kpiIcon('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>'),
+    kpiIcon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'),
+    kpiIcon('<path d="M15 3h6v6M14 10l6.1-6.1M9 21H3v-6M10 14l-6.1 6.1"/>'),
+    kpiIcon('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
+    kpiIcon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+    kpiIcon('<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>'),
+    kpiIcon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')
+  ];
+
+  var grid=document.getElementById('chatgpt-kpis');
+  grid.innerHTML=[
+    kpiCardHTML('gpt-kpi-0',icons[0],fmtE(spend),'Dépenses',chg(spend,pSpend)),
+    kpiCardHTML('gpt-kpi-1',icons[1],fmt(imp),'Impressions',chg(imp,pImp)),
+    kpiCardHTML('gpt-kpi-2',icons[2],fmt(clicks),'Clics',chg(clicks,pClicks)),
+    kpiCardHTML('gpt-kpi-3',icons[3],fmtPct(ctr),'CTR',chg(ctr,pCtr)),
+    kpiCardHTML('gpt-kpi-4',icons[4],fmtE(cpc),'CPC moyen',chg(cpc,pClicks>0?pSpend/pClicks:0)*-1),
+    kpiCardHTML('gpt-kpi-5',icons[5],fmt(conv),'Conversions',chg(conv,pConv)),
+    kpiCardHTML('gpt-kpi-6',icons[6],conv>0?fmtE(cpa):'—','CPA',chg(cpa,pCpa)*-1)
+  ].join('');
+
+  // Daily charts
+  var dailyMap={};
+  rows.forEach(function(r){
+    var d=r['Date'];if(!d)return;
+    if(!dailyMap[d])dailyMap[d]={spend:0,conv:0};
+    dailyMap[d].spend+=pN(r['Spend']);
+    dailyMap[d].conv+=pN(r['Conversions']);
+  });
+  var days=Object.keys(dailyMap).sort();
+  var dayLabels=days.map(function(d){var p=parseDate(d);return p?p.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):'?'});
+
+  destroyChart('gptSpend');
+  var ctx1=document.getElementById('chatgpt-spend-chart');
+  if(ctx1){
+    charts.gptSpend=new Chart(ctx1,{
+      type:'bar',
+      data:{labels:dayLabels,datasets:[{label:'Dépenses (€)',data:days.map(function(d){return dailyMap[d].spend}),backgroundColor:'rgba(16,163,127,0.6)',borderRadius:4}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:function(v){return fmtE(v)}},grid:{color:'rgba(255,255,255,0.05)'}},x:{grid:{display:false}}}}
+    });
+  }
+
+  destroyChart('gptConv');
+  var ctx2=document.getElementById('chatgpt-conv-chart');
+  if(ctx2){
+    charts.gptConv=new Chart(ctx2,{
+      type:'bar',
+      data:{labels:dayLabels,datasets:[{label:'Conversions',data:days.map(function(d){return dailyMap[d].conv}),backgroundColor:'rgba(16,163,127,0.4)',borderRadius:4}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.05)'}},x:{grid:{display:false}}}}
+    });
+  }
+
+  // Campaign table
+  var campMap={};
+  rows.forEach(function(r){
+    var cn=r['Campaign name']||'Autre';
+    if(!campMap[cn])campMap[cn]={spend:0,imp:0,clicks:0,conv:0};
+    campMap[cn].spend+=pN(r['Spend']);campMap[cn].imp+=pN(r['Impressions']);campMap[cn].clicks+=pN(r['Clicks']);campMap[cn].conv+=pN(r['Conversions']);
+  });
+  var campTb=document.querySelector('#chatgpt-camp-table tbody');
+  if(campTb){
+    campTb.innerHTML=Object.entries(campMap).sort(function(a,b){return b[1].spend-a[1].spend}).map(function(e){
+      var n=e[0],d=e[1],ct=d.imp>0?(d.clicks/d.imp)*100:0,cp=d.clicks>0?d.spend/d.clicks:0,ca=d.conv>0?d.spend/d.conv:0;
+      return '<tr><td>'+n+'</td><td>'+fmtE(d.spend)+'</td><td>'+fmt(d.imp)+'</td><td>'+fmt(d.clicks)+'</td><td>'+fmtPct(ct)+'</td><td>'+fmtE(cp)+'</td><td>'+fmt(d.conv)+'</td><td>'+(d.conv>0?fmtE(ca):'—')+'</td></tr>';
+    }).join('');
+  }
+
+  // Ad group table
+  var agMap={};
+  rows.forEach(function(r){
+    var ag=r['Ad group name']||'Autre';
+    if(!agMap[ag])agMap[ag]={spend:0,imp:0,clicks:0,conv:0};
+    agMap[ag].spend+=pN(r['Spend']);agMap[ag].imp+=pN(r['Impressions']);agMap[ag].clicks+=pN(r['Clicks']);agMap[ag].conv+=pN(r['Conversions']);
+  });
+  var agTb=document.querySelector('#chatgpt-adgroup-table tbody');
+  if(agTb){
+    agTb.innerHTML=Object.entries(agMap).sort(function(a,b){return b[1].spend-a[1].spend}).map(function(e){
+      var n=e[0],d=e[1],ct=d.imp>0?(d.clicks/d.imp)*100:0,cp=d.clicks>0?d.spend/d.clicks:0,ca=d.conv>0?d.spend/d.conv:0;
+      return '<tr><td>'+n+'</td><td>'+fmtE(d.spend)+'</td><td>'+fmt(d.imp)+'</td><td>'+fmt(d.clicks)+'</td><td>'+fmtPct(ct)+'</td><td>'+fmtE(cp)+'</td><td>'+fmt(d.conv)+'</td><td>'+(d.conv>0?fmtE(ca):'—')+'</td></tr>';
+    }).join('');
+  }
+
+  // CPA by ad group chart
+  var agEntries=Object.entries(agMap).sort(function(a,b){return b[1].spend-a[1].spend}).slice(0,8);
+  destroyChart('gptCpa');
+  var ctx3=document.getElementById('chatgpt-cpa-chart');
+  if(ctx3){
+    charts.gptCpa=new Chart(ctx3,{
+      type:'bar',
+      data:{
+        labels:agEntries.map(function(e){return e[0].replace(/^\d+_/,'')}),
+        datasets:[
+          {label:'CPA (€)',data:agEntries.map(function(e){return e[1].conv>0?e[1].spend/e[1].conv:0}),backgroundColor:'rgba(16,163,127,0.6)',borderRadius:4,yAxisID:'y'},
+          {label:'Cible',data:Array(agEntries.length).fill(CPA_TARGET),type:'line',borderColor:'rgba(231,76,60,0.6)',borderDash:[6,4],pointRadius:0,yAxisID:'y'}
+        ]
+      },
+      options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{y:{grid:{display:false}},x:{ticks:{callback:function(v){return v+' €'}},grid:{color:'rgba(255,255,255,0.05)'}}}}
+    });
   }
 }
 
